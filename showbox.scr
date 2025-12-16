@@ -1,0 +1,153 @@
+// Written by Bdbodger (Bdbodger@bodger-mods.com)
+// syntax:
+// exec global/showbox.scr::show origin width length height color 
+
+// or if useing like setsize
+
+// exec global/showbox.scr::setsize origin ( coords1 )( coords 2 ) color
+
+main:
+end
+
+show local.coord1 local.wide local.long local.tall local.color:
+
+	while($player.size < 1)
+		waitframe
+
+	if(local.coord1 == NIL)
+		end
+
+	while(vector_length($player.origin - local.coord1) < 400)
+		waitframe
+
+	if(local.color == NIL)
+		local.color = ( 1 1 1)
+
+	if(local.wide == NIL)
+		local.wide = 50
+
+	if(local.long == NIL)
+		local.long = 50
+
+	if(local.tall == NIL)
+		local.tall = 50
+
+	local.coord1[0] -= (local.wide * .5)
+	local.coord1[1] -= (local.long * .5)
+
+	local.coord2 = local.coord1 + ( local.wide 0 0 ) 
+	local.coord3 = local.coord1 + ( local.wide local.long 0 )
+	local.coord4 = local.coord1 + ( 0 local.long 0 )
+
+	thread do_beams local.coord1 local.coord2 local.coord3 local.coord4 local.tall local.color
+
+
+end
+
+//-----------------------------------------------------------------------------------------------------
+
+do_beams local.coord1 local.coord2 local.coord3 local.coord4 local.tall local.color:
+
+	while($player.size < 1)
+		waitframe
+
+	while(vector_length($player.origin - local.coord1) > 600)
+		waitframe
+
+	local.beam1 = waitthread makebeam_horz local.coord1 local.coord2 local.color
+	local.beam2 = waitthread makebeam_horz local.coord2 local.coord3 local.color
+	local.beam3 = waitthread makebeam_horz local.coord3 local.coord4 local.color
+	local.beam4 = waitthread makebeam_horz local.coord4 local.coord1 local.color
+
+	local.beam5 = waitthread makebeam_vert local.coord1 local.tall local.color
+	local.beam6 = waitthread makebeam_vert local.coord2 local.tall local.color
+	local.beam7 = waitthread makebeam_vert local.coord3 local.tall local.color
+	local.beam8 = waitthread makebeam_vert local.coord4 local.tall local.color
+
+	local.coord5 = local.coord1
+	local.coord5[2] = local.coord1[2] + local.tall
+
+	local.coord6 = local.coord2
+	local.coord6[2] = local.coord2[2] + local.tall
+
+	local.coord7 = local.coord3
+	local.coord7[2] = local.coord3[2] + local.tall
+
+	local.coord8 = local.coord4
+	local.coord8[2] = local.coord4[2] + local.tall
+
+	local.beam9 = waitthread makebeam_horz local.coord5 local.coord6 local.color
+	local.beam10 = waitthread makebeam_horz local.coord6 local.coord7 local.color
+	local.beam11 = waitthread makebeam_horz local.coord7 local.coord8 local.color
+	local.beam12 = waitthread makebeam_horz local.coord8 local.coord5 local.color
+
+	while(vector_length($player.origin - local.coord1) < 600)
+		waitframe
+
+	local.beam1 delete
+	local.beam2 delete
+	local.beam3 delete
+	local.beam4 delete
+	local.beam5 delete
+	local.beam6 delete
+	local.beam7 delete
+	local.beam8 delete
+	local.beam9 delete
+	local.beam10 delete
+	local.beam11 delete
+	local.beam12 delete
+
+	thread do_beams local.coord1 local.coord2 local.coord3 local.coord4 local.tall local.color
+
+end
+
+//-----------------------------------------------------------------------------------------------------
+
+makebeam_horz local.point1 local.point2 local.color:
+
+	local.beam = spawn func_beam origin local.point1 endpoint local.point2 scale .4
+	local.beam  color local.color
+	local.beam  maxoffset 0
+	local.beam  doactivate
+
+end local.beam
+
+//-----------------------------------------------------------------------------------------------------
+
+makebeam_vert local.vert_point1 local.tall local.color:
+
+	local.vert_point2 = local.vert_point1 + ( 0 0 local.tall)
+
+	local.beam = spawn func_beam origin local.vert_point1 endpoint local.vert_point2 scale .3
+	local.beam color local.color
+	local.beam maxoffset 0
+	local.beam doactivate
+
+end local.beam
+
+//-----------------------------------------------------------------------------------------------------
+
+setsize local.origin local.point1 local.point2 local.color:
+
+	while($player.size < 1)
+		waitframe
+
+	if(local.origin == NIL || local.point1 == NIL || local.point2 == NIL)
+		end
+
+	if(local.color == NIL)
+		local.color = ( 1 1 1 )
+
+	local.coord1 = local.origin + local.point1
+	local.coord2 = local.origin + ( local.point2[0] local.point1[1] local.point1[2] )
+	local.coord3 = local.origin + ( local.point2[0] local.point2[1] local.point1[2] )
+	local.coord4 = local.origin + ( local.point1[0] local.point2[1] local.point1[2] )
+
+	local.tall = abs(local.point1[2] - local.point2[2])
+
+	if( local.point2[2] < local.point1[2] )
+		local.tall = ( local.tall * -1)
+
+	thread do_beams local.coord1 local.coord2 local.coord3 local.coord4 local.tall local.color
+
+end
